@@ -7,7 +7,7 @@ class Summary_employees extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function getDataColumnsInternal(): array    // TODO: Hungarian notation
     {
         return [
             ['employee_name' => lang('Reports.employee')],
@@ -26,9 +26,9 @@ class Summary_employees extends Summary_report
      * @param object $builder
      * @return void
      */
-    protected function _select(array $inputs, object &$builder): void    // TODO: hungarian notation
+    protected function selectInternal(array $inputs, object &$builder): void    // TODO: hungarian notation
     {
-        parent::_select($inputs, $builder);
+        parent::selectInternal($inputs, $builder);
 
         $builder->select('
                 MAX(CONCAT(employee_p.first_name, " ", employee_p.last_name)) AS employee,
@@ -41,9 +41,9 @@ class Summary_employees extends Summary_report
      * @param object $builder
      * @return void
      */
-    protected function _from(object &$builder): void    // TODO: hungarian notation
+    protected function fromInternal(object &$builder): void    // TODO: hungarian notation
     {
-        parent::_from($builder);
+        parent::fromInternal($builder);
 
         $builder->join('people AS employee_p', 'sales.employee_id = employee_p.person_id');
     }
@@ -52,7 +52,7 @@ class Summary_employees extends Summary_report
      * @param object $builder
      * @return void
      */
-    protected function _group_order(object &$builder): void    // TODO: hungarian notation
+    protected function groupOrderInternal(object &$builder): void    // TODO: hungarian notation
     {
         $builder->groupBy('sales.employee_id');
         $builder->orderBy('employee_p.last_name');

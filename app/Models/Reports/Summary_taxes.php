@@ -14,7 +14,7 @@ class Summary_taxes extends Summary_report
         $this->config = config(OSPOS::class)->settings;
     }
 
-    protected function _get_data_columns(): array
+    protected function getDataColumnsInternal(): array
     {
         return [
             ['tax_name'     => lang('Reports.tax_name'), 'sortable' => false],
@@ -26,7 +26,7 @@ class Summary_taxes extends Summary_report
         ];
     }
 
-    protected function _where(array $inputs, &$builder): void
+    protected function whereInternal(array $inputs, &$builder): void
     {
         $builder->where('sales.sale_status', COMPLETED);
 

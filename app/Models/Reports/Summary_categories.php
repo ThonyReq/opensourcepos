@@ -7,7 +7,7 @@ class Summary_categories extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function getDataColumnsInternal(): array    // TODO: Hungarian notation
     {
         return [
             ['category' => lang('Reports.category')],
@@ -25,9 +25,9 @@ class Summary_categories extends Summary_report
      * @param $builder
      * @return void
      */
-    protected function _select(array $inputs, &$builder): void    // TODO: Hungarian notation
+    protected function selectInternal(array $inputs, &$builder): void    // TODO: Hungarian notation
     {
-        parent::_select($inputs, $builder);    // TODO: hungarian notation
+        parent::selectInternal($inputs, $builder);    // TODO: hungarian notation
 
         $builder->select('
             items.category AS category,
@@ -39,9 +39,9 @@ class Summary_categories extends Summary_report
      * @param $builder
      * @return void
      */
-    protected function _from(&$builder): void    // TODO: hungarian notation
+    protected function fromInternal(&$builder): void    // TODO: hungarian notation
     {
-        parent::_from($builder);
+        parent::fromInternal($builder);
 
         $builder->join('items AS items', 'sales_items.item_id = items.item_id', 'inner');
     }
@@ -50,7 +50,7 @@ class Summary_categories extends Summary_report
      * @param $builder
      * @return void
      */
-    protected function _group_order(&$builder): void    // TODO: hungarian notation
+    protected function groupOrderInternal(&$builder): void    // TODO: hungarian notation
     {
         $builder->groupBy('category');
         $builder->orderBy('category');

@@ -17,7 +17,7 @@ class Summary_sales_taxes extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: hungarian notation
+    protected function getDataColumnsInternal(): array    // TODO: hungarian notation
     {
         return [
             ['reporting_authority' => lang('Reports.authority')],
@@ -33,7 +33,7 @@ class Summary_sales_taxes extends Summary_report
      * @param object $builder
      * @return void
      */
-    protected function _where(array $inputs, object &$builder): void
+    protected function whereInternal(array $inputs, object &$builder): void
     {
         $builder->where('sales.sale_status', COMPLETED);
 
