@@ -9,7 +9,7 @@ class Summary_expenses_categories extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function getDataColumnsInternal(): array    // TODO: Hungarian notation
     {
         return [
             ['category_name'    => lang('Reports.expenses_category')],

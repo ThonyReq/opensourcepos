@@ -9,7 +9,7 @@ class Summary_payments extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function getDataColumnsInternal(): array
     {
         return [
             ['trans_group'    => lang('Reports.trans_group')],
@@ -28,8 +28,8 @@ class Summary_payments extends Summary_report
      */
     public function getData(array $inputs): array
     {
-        $cash_payment = lang('Sales.cash');    // TODO: This is never used.  Should it be?
         $config = config(OSPOS::class)->settings;
+        $decimals = totals_decimals();
 
         $separator[] = [
             'trans_group'    => '<HR>',
@@ -41,17 +41,48 @@ class Summary_payments extends Summary_report
             'trans_due'      => ''
         ];
 
-        $where = '';    // TODO: Duplicated code
-
-        // TODO: this needs to be converted to ternary notation
+        // Compile date range filters
+        $dateFilter = '';
         if (empty($config['date_or_time_format'])) {
-            $where .= 'DATE(sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
+            $dateFilter = 'DATE(sales.sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
         } else {
-            $where .= 'sale_time BETWEEN ' . $this->db->escape(rawurldecode($inputs['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($inputs['end_date']));
+            $dateFilter = 'sales.sale_time BETWEEN ' . $this->db->escape(rawurldecode($inputs['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($inputs['end_date']));
         }
 
-        $this->create_summary_payments_temp_tables($where);
+        // 1. sumpay_taxes_subquery
+        $sumpayTaxesSubquery = $this->db->table('sales AS sales')
+            ->select('sales.sale_id, SUM(sales_taxes.sale_tax_amount) AS total_taxes')
+            ->join('sales_taxes AS sales_taxes', 'sales.sale_id = sales_taxes.sale_id', 'left outer')
+            ->where($dateFilter)
+            ->where('sales_taxes.tax_type', '1')
+            ->groupBy('sales.sale_id');
+        $sumpayTaxesSql = $sumpayTaxesSubquery->getCompiledSelect();
 
+        // 2. sumpay_items_subquery
+        $itemAmountFormula = 'SUM(CASE WHEN sales_items.discount_type = ' . PERCENT
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . ' ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END)';
+
+        $sumpayItemsSubquery = $this->db->table('sales AS sales')
+            ->select('sales.sale_id, (' . $itemAmountFormula . ' + IFNULL(sumpay_taxes.total_taxes, 0)) AS trans_amount')
+            ->join('sales_items AS sales_items', 'sales.sale_id = sales_items.sale_id', 'left outer')
+            ->join('(' . $sumpayTaxesSql . ') AS sumpay_taxes', 'sales.sale_id = sumpay_taxes.sale_id', 'left outer')
+            ->where($dateFilter)
+            ->groupBy('sales.sale_id');
+        $sumpayItemsSql = $sumpayItemsSubquery->getCompiledSelect();
+
+        // 3. sumpay_payments_subquery
+        $sumpayPaymentsSubquery = $this->db->table('sales AS sales')
+            ->select('sales.sale_id, COUNT(sales.sale_id) AS number_payments,
+                SUM(CASE WHEN sales_payments.cash_adjustment = 0 THEN sales_payments.payment_amount ELSE 0 END) AS total_payments,
+                SUM(CASE WHEN sales_payments.cash_adjustment = 1 THEN sales_payments.payment_amount ELSE 0 END) AS total_cash_adjustment,
+                SUM(sales_payments.cash_refund) AS total_cash_refund')
+            ->join('sales_payments AS sales_payments', 'sales.sale_id = sales_payments.sale_id', 'left outer')
+            ->where($dateFilter)
+            ->groupBy('sales.sale_id');
+        $sumpayPaymentsSql = $sumpayPaymentsSubquery->getCompiledSelect();
+
+        // Now run the main query
         $select = '\'' . lang('Reports.trans_sales') . '\' AS trans_group, ';
         $select .= '(CASE sale_type WHEN ' . SALE_TYPE_POS . ' THEN \'' . lang('Reports.code_pos')
             . '\' WHEN ' . SALE_TYPE_INVOICE . ' THEN \'' . lang('Sales.invoice')
@@ -63,12 +94,12 @@ class Summary_payments extends Summary_report
         $select .= 'IFNULL(SUM(sumpay_payments.total_cash_refund),0) AS trans_refunded, ';
         $select .= 'SUM(CASE WHEN sumpay_items.trans_amount - IFNULL(sumpay_payments.total_payments,0) > 0 THEN sumpay_items.trans_amount - IFNULL(sumpay_payments.total_payments,0) ELSE 0 END) as trans_due ';
 
-        $builder = $this->db->table('ospos_sales AS sales');
+        $builder = $this->db->table('sales AS sales');
         $builder->select($select);
-        $builder->join('sumpay_items_temp AS sumpay_items', 'sales.sale_id = sumpay_items.sale_id', 'left outer');
-        $builder->join('sumpay_payments_temp AS sumpay_payments', 'sales.sale_id = sumpay_payments.sale_id', 'left outer');
+        $builder->join('(' . $sumpayItemsSql . ') AS sumpay_items', 'sales.sale_id = sumpay_items.sale_id', 'left outer');
+        $builder->join('(' . $sumpayPaymentsSql . ') AS sumpay_payments', 'sales.sale_id = sumpay_payments.sale_id', 'left outer');
         $builder->where('sales.sale_status', COMPLETED);
-        $this->_where($inputs, $builder);
+        $this->whereInternal($inputs, $builder);
 
         $builder->groupBy('trans_type');
 
@@ -94,7 +125,7 @@ class Summary_payments extends Summary_report
         $builder->select($select);
         $builder->join('sales_payments AS sales_payments', 'sales.sale_id = sales_payments.sale_id', 'left outer');
         $builder->where('sales.sale_status', COMPLETED);
-        $this->_where($inputs, $builder);
+        $this->whereInternal($inputs, $builder);
 
         $builder->groupBy('sales_payments.payment_type');
 
@@ -126,66 +157,5 @@ class Summary_payments extends Summary_report
         }
 
         return array_merge($sales, $separator, $payments);
-    }
-
-    /**
-     * @param string $where
-     * @return void
-     */
-    protected function create_summary_payments_temp_tables(string $where): void
-    {
-        // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
-        $decimals = totals_decimals();
-
-        $trans_amount = 'SUM(CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
-            . ' ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END) AS trans_amount';
-
-        $this->db->query(
-            'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sumpay_taxes_temp') .
-                ' (INDEX(sale_id)) ENGINE=MEMORY
-            (
-                SELECT sales.sale_id, SUM(sales_taxes.sale_tax_amount) AS total_taxes
-                FROM ' . $this->db->prefixTable('sales') . ' AS sales
-                LEFT OUTER JOIN ' . $this->db->prefixTable('sales_taxes') . ' AS sales_taxes
-                    ON sales.sale_id = sales_taxes.sale_id
-                WHERE ' . $where . ' AND sales_taxes.tax_type = \'1\'
-                GROUP BY sale_id
-            )'
-        );
-
-        $this->db->query(
-            'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sumpay_items_temp') .
-                ' (INDEX(sale_id)) ENGINE=MEMORY
-            (
-                SELECT sales.sale_id, ' . $trans_amount
-                . ' FROM ' . $this->db->prefixTable('sales') . ' AS sales '
-                . 'LEFT OUTER JOIN ' . $this->db->prefixTable('sales_items') . ' AS sales_items '
-                . 'ON sales.sale_id = sales_items.sale_id '
-                . 'LEFT OUTER JOIN ' . $this->db->prefixTable('sumpay_taxes_temp') . ' AS sumpay_taxes '
-                . 'ON sales.sale_id = sumpay_taxes.sale_id '
-                . 'WHERE ' . $where . ' GROUP BY sale_id
-            )'
-        );
-
-        $this->db->query('UPDATE ' . $this->db->prefixTable('sumpay_items_temp') . ' AS sumpay_items '
-            . 'SET trans_amount = trans_amount + IFNULL((SELECT total_taxes FROM ' . $this->db->prefixTable('sumpay_taxes_temp')
-            . ' AS sumpay_taxes WHERE sumpay_items.sale_id = sumpay_taxes.sale_id),0)');
-
-        $this->db->query(
-            'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sumpay_payments_temp') .
-                ' (INDEX(sale_id)) ENGINE=MEMORY
-            (
-                SELECT sales.sale_id, COUNT(sales.sale_id) AS number_payments,
-                SUM(CASE WHEN sales_payments.cash_adjustment = 0 THEN sales_payments.payment_amount ELSE 0 END) AS total_payments,
-                SUM(CASE WHEN sales_payments.cash_adjustment = 1 THEN sales_payments.payment_amount ELSE 0 END) AS total_cash_adjustment,
-                SUM(sales_payments.cash_refund) AS total_cash_refund
-                FROM ' . $this->db->prefixTable('sales') . ' AS sales
-                LEFT OUTER JOIN ' . $this->db->prefixTable('sales_payments') . ' AS sales_payments
-                    ON sales.sale_id = sales_payments.sale_id
-                WHERE ' . $where . '
-                GROUP BY sale_id
-            )'
-        );
     }
 }

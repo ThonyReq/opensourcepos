@@ -132,12 +132,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_sales->getData($inputs);
         $summary = $this->summary_sales->getSummaryData($inputs);
@@ -158,7 +153,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.sales_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_sales->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -179,12 +174,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_categories->getData($inputs);
         $summary = $this->summary_categories->getSummaryData($inputs);
@@ -204,7 +194,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.categories_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_categories->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -224,7 +214,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = ['start_date' => $start_date, 'end_date' => $end_date, 'sale_type' => $sale_type];    // TODO: Duplicated Code
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type);    // TODO: Duplicated Code
 
         $report_data = $this->summary_expenses_categories->getData($inputs);
         $summary = $this->summary_expenses_categories->getSummaryData($inputs);
@@ -241,7 +231,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.expenses_categories_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_expenses_categories->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -289,7 +279,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.customers_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_customers->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -310,12 +300,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_suppliers->getData($inputs);
         $summary = $this->summary_suppliers->getSummaryData($inputs);
@@ -335,7 +320,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.suppliers_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_suppliers->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -356,12 +341,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_items->getData($inputs);
         $summary = $this->summary_items->getSummaryData($inputs);
@@ -385,7 +365,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.items_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_items->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -406,12 +386,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_employees->getData($inputs);
         $summary = $this->summary_employees->getSummaryData($inputs);
@@ -433,7 +408,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.employees_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_employees->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -454,12 +429,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicate Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_taxes->getData($inputs);
         $summary = $this->summary_taxes->getSummaryData($inputs);
@@ -479,7 +449,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.taxes_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_taxes->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -496,12 +466,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_sales_taxes->getData($inputs);
         $summary = $this->summary_sales_taxes->getSummaryData($inputs);
@@ -519,7 +484,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.sales_taxes_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_sales_taxes->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -578,7 +543,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.discounts_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_discounts->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -637,7 +602,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'        => lang('Reports.payments_summary_report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $this->summary_payments->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $summary
@@ -727,11 +692,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date' => $start_date,
-            'end_date'   => $end_date,
-            'sale_type'  => $sale_type
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type);
 
         $report_data = $this->summary_expenses_categories->getData($inputs);
         $summary = $this->summary_expenses_categories->getSummaryData($inputs);
@@ -748,7 +709,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.expenses_categories_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -772,12 +733,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_sales->getData($inputs);
         $summary = $this->summary_sales->getSummaryData($inputs);
@@ -792,7 +748,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.sales_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/line',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -818,12 +774,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
 
         $report_data = $this->summary_items->getData($inputs);
@@ -839,7 +790,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.items_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/hbar',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -865,12 +816,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_categories->getData($inputs);
         $summary = $this->summary_categories->getSummaryData($inputs);
@@ -884,7 +830,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.categories_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -908,12 +854,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
 
         $report_data = $this->summary_suppliers->getData($inputs);
@@ -929,7 +870,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.suppliers_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -953,12 +894,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_employees->getData($inputs);
         $summary = $this->summary_employees->getSummaryData($inputs);
@@ -973,7 +909,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.employees_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -997,12 +933,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_taxes->getData($inputs);
         $summary = $this->summary_taxes->getSummaryData($inputs);
@@ -1017,7 +948,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.taxes_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -1041,12 +972,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_sales_taxes->getData($inputs);
         $summary = $this->summary_sales_taxes->getSummaryData($inputs);
@@ -1061,7 +987,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.sales_taxes_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -1085,12 +1011,7 @@ class Reports extends Secure_Controller
     {   // TODO: Duplicated Code
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_customers->getData($inputs);
         $summary = $this->summary_customers->getSummaryData($inputs);
@@ -1105,7 +1026,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.customers_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/hbar',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -1154,7 +1075,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.discounts_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/bar',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -1180,12 +1101,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-            'sale_type'   => $sale_type,
-            'location_id' => $location_id
-        ];
+        $inputs = $this->getStandardInputs($start_date, $end_date, $sale_type, $location_id);
 
         $report_data = $this->summary_payments->getData($inputs);
         $summary = $this->summary_payments->getSummaryData($inputs);
@@ -1202,7 +1118,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'          => lang('Reports.payments_summary_report'),
-            'subtitle'       => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'       => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'chart_type'     => 'reports/graphs/pie',
             'labels_1'       => $labels,
             'series_data_1'  => $series,
@@ -1351,7 +1267,7 @@ class Reports extends Secure_Controller
         // TODO: Duplicated Code
         $data = [
             'title'                => $customer_info->first_name . ' ' . $customer_info->last_name . ' ' . lang('Reports.report'),
-            'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'             => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'editable'             => 'sales',
             'summary_data'         => $summary_data,
@@ -1474,7 +1390,7 @@ class Reports extends Secure_Controller
         // TODO: Duplicated Code
         $data = [
             'title'                => $employee_info->first_name . ' ' . $employee_info->last_name . ' ' . lang('Reports.report'),
-            'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'             => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'editable'             => 'sales',
             'summary_data'         => $summary_data,
@@ -1606,7 +1522,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'                => $discount . '% ' . lang('Reports.discount') . ' ' . lang('Reports.report'),
-            'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'             => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'summary_data'         => $summary_data,
             'details_data'         => $details_data,
@@ -1739,7 +1655,7 @@ class Reports extends Secure_Controller
         $supplier_info = $this->supplier->get_info((int) $supplier_id);
         $data = [
             'title'        => $supplier_info->company_name . ' (' . $supplier_info->first_name . ' ' . $supplier_info->last_name . ') ' . lang('Reports.report'),
-            'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'     => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'      => $specific_supplier->getDataColumns(),
             'data'         => $tabular_data,
             'summary_data' => $specific_supplier->getSummaryData($inputs)
@@ -1875,7 +1791,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'                => lang('Reports.detailed_sales_report'),
-            'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'             => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'editable'             => 'sales',
             'summary_data'         => $summary_data,
@@ -2004,7 +1920,7 @@ class Reports extends Secure_Controller
 
         $data = [
             'title'                => lang('Reports.detailed_receivings_report'),
-            'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'subtitle'             => $this->getSubtitleReport(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'editable'             => 'receivings',
             'summary_data'         => $summary_data,
@@ -2113,7 +2029,7 @@ class Reports extends Secure_Controller
     /**
      * Returns subtitle for the reports
      */
-    private function _get_subtitle_report(array $inputs): string    // TODO: Hungarian Notation
+    private function getSubtitleReport(array $inputs): string    // TODO: Hungarian Notation
     {
         $subtitle = '';
 
@@ -2136,5 +2052,23 @@ class Reports extends Secure_Controller
             ->appendHeader('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT')
             ->appendHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
             ->appendHeader('Cache-Control', 'post-check=0, pre-check=0');
+    }
+
+    /**
+     * Helper to retrieve standard inputs for reports.
+     * @param string $start_date
+     * @param string $end_date
+     * @param string $sale_type
+     * @param string $location_id
+     * @return array
+     */
+    private function getStandardInputs(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): array
+    {
+        return [
+            'start_date'  => $start_date,
+            'end_date'    => $end_date,
+            'sale_type'   => $sale_type,
+            'location_id' => $location_id
+        ];
     }
 }
