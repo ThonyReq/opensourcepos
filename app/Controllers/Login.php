@@ -53,7 +53,10 @@ class Login extends BaseController
                 set_time_limit(3600);
 
                 $migration->setNamespace('App')->latest();
-                return redirect()->to('login');
+                // Use redirect()->back() to avoid hostname mismatch issues when
+                // ALLOWED_HOSTNAMES doesn't match the actual HTTP_HOST (e.g. Docker with local IP).
+                // If the referrer is not available, fall back to a relative redirect.
+                return redirect()->back()->withInput();
             }
 
             $rules = ['username' => 'required|login_check[data]'];

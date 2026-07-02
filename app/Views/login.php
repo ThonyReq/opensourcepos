@@ -172,8 +172,9 @@ $request = Services::request();
             isLatest: <?= $is_latest ? 'true' : 'false' ?>,
             csrfToken: '<?= csrf_token() ?>',
             csrfHash: '<?= csrf_hash() ?>',
-            migrateUrl: '<?= site_url('migrate') ?>',
-            loginUrl: '<?= site_url('login') ?>',
+            migrateUrl: window.location.pathname.replace(/\/login$/, '') + '/migrate',
+            loginUrl: window.location.pathname.replace(/\/[^/]*$/, '') + '/login',
+
             i18n: {
                 welcome: <?= json_encode(lang('Login.welcome', [lang('Common.software_short')])) ?>,
                 migrate: <?= json_encode(lang('Module.migrate')) ?>,
