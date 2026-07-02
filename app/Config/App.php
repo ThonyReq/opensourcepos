@@ -320,6 +320,10 @@ class App extends BaseConfig
     {
         $httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
 
+        // Strip port from HTTP_HOST for comparison against allowedHostnames.
+        // e.g. "192.168.1.100:8080" → "192.168.1.100"
+        $httpHostWithoutPort = strtolower(explode(':', $httpHost)[0]);
+
         // Determine environment
         // CodeIgniter's test bootstrap sets $_SERVER['CI_ENVIRONMENT'] = 'testing'
         // Check $_SERVER first, then $_ENV, then fall back to 'production'
@@ -343,7 +347,17 @@ class App extends BaseConfig
             return 'localhost';
         }
 
-        if (in_array($httpHost, $this->allowedHostnames, true)) {
+        // Normalize allowedHostnames for comparison (strip ports if any)
+        $normalizedAllowed = array_map(
+            static fn (string $h): string => strtolower(explode(':', $h)[0]),
+            $this->allowedHostnames
+        );
+
+        // Check exact match first (with port), then match without port
+        if (in_array($httpHost, $this->allowedHostnames, true)
+            || in_array($httpHostWithoutPort, $normalizedAllowed, true)
+        ) {
+            // Return the actual HTTP_HOST so baseURL includes the port (e.g. :8080)
             return $httpHost;
         }
 
@@ -355,6 +369,7 @@ class App extends BaseConfig
 
         return $this->allowedHostnames[0];
     }
+
 
     private function getEnvString(string $key): ?string
     {

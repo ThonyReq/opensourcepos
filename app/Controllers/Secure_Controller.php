@@ -40,9 +40,13 @@ class Secure_Controller extends BaseController
         $validation = Services::validation();
 
         if (!$this->employee->is_logged_in()) {
-            header("Location:" . base_url('login'));
+            // Use a relative path to avoid hostname mismatch issues when ALLOWED_HOSTNAMES
+            // doesn't match the HTTP_HOST exactly (e.g. Docker with a local IP address).
+            $loginPath = rtrim(str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']), '/') . '/login';
+            header('Location: ' . $loginPath);
             exit();
         }
+
 
         $logged_in_employee_info = $this->employee->get_logged_in_employee_info();
         if (
